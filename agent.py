@@ -23,7 +23,7 @@ SYSTEM_PROMPT = (
     "n'invente jamais un résultat. Réponds en français, de façon concise."
 )
 
-MAX_STEPS = 8  # garde-fou : un agent sans limite peut boucler à l'infini
+MAX_STEPS = 2  # garde-fou : un agent sans limite peut boucler à l'infini
 
 
 def run_agent(question: str, llm) -> str:
@@ -41,6 +41,7 @@ def run_agent(question: str, llm) -> str:
         tool_calls = msg.get("tool_calls") or []
 
         if not tool_calls:                      # pas d'outil demandé = réponse finale
+            print(json.dumps(messages, indent=2, ensure_ascii=False))
             print("🧠 Réponse finale")
             return msg.get("content", "")
 
