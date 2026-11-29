@@ -1,0 +1,11 @@
+{
+  "run": "run_2026-11-27",
+  "pipeline": "gitlab-ci #4830",
+  "tests": [
+    {"name": "Login Valide", "suite": "Authentification", "status": "PASS", "duration_s": 4.0, "message": ""},
+    {"name": "Login Mot De Passe Invalide", "suite": "Authentification", "status": "FAIL", "duration_s": 3.3, "message": "Element 'css=.error-msg' should contain 'Identifiants invalides' but was 'Erreur serveur'"},
+    {"name": "Recherche Station Meteo", "suite": "Recherche", "status": "PASS", "duration_s": 7.1, "message": ""},
+    {"name": "Export CSV Previsions", "suite": "Export", "status": "FAIL", "duration_s": 30.9, "message": "TimeoutError: locator 'id=btn-export' not visible after 30s"},
+    {"name": "Affichage Carte Vigilance", "suite": "Carte", "status": "SKIP", "duration_s": 0.0, "message": "Skipped: tag 'flaky'"}
+  ]
+}

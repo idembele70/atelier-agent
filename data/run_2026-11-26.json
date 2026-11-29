@@ -1,0 +1,11 @@
+{
+  "run": "run_2026-11-26",
+  "pipeline": "gitlab-ci #4812",
+  "tests": [
+    {"name": "Login Valide", "suite": "Authentification", "status": "PASS", "duration_s": 4.2, "message": ""},
+    {"name": "Login Mot De Passe Invalide", "suite": "Authentification", "status": "PASS", "duration_s": 3.1, "message": ""},
+    {"name": "Recherche Station Meteo", "suite": "Recherche", "status": "PASS", "duration_s": 6.8, "message": ""},
+    {"name": "Export CSV Previsions", "suite": "Export", "status": "FAIL", "duration_s": 31.0, "message": "TimeoutError: locator 'id=btn-export' not visible after 30s"},
+    {"name": "Affichage Carte Vigilance", "suite": "Carte", "status": "PASS", "duration_s": 9.4, "message": ""}
+  ]
+}
