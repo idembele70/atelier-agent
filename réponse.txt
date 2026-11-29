@@ -1,0 +1,10 @@
+Exercice 1:
+1. Il y a 4 appelles au LLM car c'est lui qui décide de l'étape suivante,
+  il y a trois appelles outils.
+2. Il appelle list_runs car il ne connaît pas les étapes.
+3. deux cas peuvent faire sortir l'agent de la boucle:
+   3.1 Aucun appel d'outils donc il sort de la boucle
+   3.2 La variable qui contient le nombre maximum de tour (garde fou)
+4. Il s'arrête l'étape deux et nous retourner un message nous indiquant
+que la limite a été atteinte, ce garde fou nous permet d'éviter d'attendre
+indéfiniment, quoi qu'il se passe au bout d'un moment le LLM va retourner une réponse.
