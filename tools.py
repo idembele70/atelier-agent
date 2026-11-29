@@ -42,10 +42,18 @@ def get_failed_tests(run: str) -> list[dict]:
         for t in data["tests"] if t["status"] == "FAIL"
     ]
 
-
 # TODO Exercice 2 : écris compare_runs(run_a, run_b) ici
 # Elle doit retourner : nouveaux échecs, échecs corrigés, échecs persistants.
-
+def compare_runs(run_a, run_b):
+    fails_run_a = {tuple(test.items()) for test in get_failed_tests(run_a)}
+    fails_run_b = {tuple(test.items()) for test in get_failed_tests(run_b)}
+    new_failure = (fails_run_b - fails_run_a)
+    new_failure = [dict(t) for t in new_failure]
+    persistant_failure = (fails_run_a & fails_run_b)
+    persistant_failure = [dict(t) for t in persistant_failure]
+    fixed_failure = (fails_run_a - fails_run_b)
+    fixed_failure = [dict(t) for t in fixed_failure]
+    return { "nouveaux échecs": new_failure, "corriges": fixed_failure, "echecs_persistants": persistant_failure}
 
 # ---------------------------------------------------------------- registre
 
@@ -54,6 +62,8 @@ REGISTRY = {
     "list_runs": list_runs,
     "get_run_summary": get_run_summary,
     "get_failed_tests": get_failed_tests,
+    "compare_runs": compare_runs
+
 }
 
 # Fiches descriptives envoyées au LLM (format "function calling", compatible Ollama / OpenAI)
@@ -87,6 +97,21 @@ SCHEMAS = [
                 "type": "object",
                 "properties": {"run": {"type": "string", "description": "Nom du run, ex: run_2026-11-27"}},
                 "required": ["run"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "compare_runs",
+            "description": "compare deux exécutions",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "run_a": {"type": "string", "description": "Nom du premier run, ex: run_2026-11-27"},
+                    "run_b": {"type": "string", "description": "Nom du deuxième run, ex: run_2026-11-26"}
+                    },
+                "required": ["run_a", "run_b"],
             },
         },
     },

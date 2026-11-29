@@ -8,3 +8,42 @@ Exercice 1:
 4. Il s'arrête l'étape deux et nous retourner un message nous indiquant
 que la limite a été atteinte, ce garde fou nous permet d'éviter d'attendre
 indéfiniment, quoi qu'il se passe au bout d'un moment le LLM va retourner une réponse.
+
+EXERCICE 2:
+def compare_runs(run_a, run_b):
+    fails_run_a = {tuple(test.items()) for test in get_failed_tests(run_a)}
+    fails_run_b = {tuple(test.items()) for test in get_failed_tests(run_b)}
+    new_failure = (fails_run_b - fails_run_a)
+    new_failure = [dict(t) for t in new_failure]
+    persistant_failure = (fails_run_a & fails_run_b)
+    persistant_failure = [dict(t) for t in persistant_failure]
+    fixed_failure = (fails_run_a - fails_run_b)
+    fixed_failure = [dict(t) for t in fixed_failure]
+    return { "nouveaux échecs": new_failure, "corriges": fixed_failure, "echecs_persistants": persistant_failure}
+
+REGISTRY = {
+    "list_runs": list_runs,
+    "get_run_summary": get_run_summary,
+    "get_failed_tests": get_failed_tests,
+    "compare_runs": compare_runs
+
+}
+
+SCHEMAS = [
+  ...
+    {
+        "type": "function",
+        "function": {
+            "name": "compare_runs",
+            "description": "compare deux exécutions",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "run_a": {"type": "string", "description": "Nom du premier run, ex: run_2026-11-27"},
+                    "run_b": {"type": "string", "description": "Nom du deuxième run, ex: run_2026-11-26"}
+                    },
+                "required": ["run_a", "run_b"],
+            },
+        },
+    },
+]
