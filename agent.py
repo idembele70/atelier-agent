@@ -25,6 +25,22 @@ SYSTEM_PROMPT = (
 
 MAX_STEPS = 8  # garde-fou : un agent sans limite peut boucler à l'infini
 
+# TODO Exercice 3 : gérer un outil inconnu et une erreur d'exécution
+def execute_tool(name: str, args) -> str:
+    if name not in REGISTRY:
+        return json.dumps({"error": f"Outil inconnu '{name}'. Outils disponibles {list(REGISTRY)}"})
+    try:
+        if isinstance(args, str):
+            args = json.loads(args or "{}")
+    except json.JSONDecodeError:
+        return json.dumps({"error": f"Arguments JSON invalides : {args}"})
+
+    try:
+        return json.dumps(REGISTRY[name](**args), ensure_ascii=False)
+    except TypeError as e:
+        return json.dumps({"error": f"Arguments incorrects pour {name} : {e}"})
+    except Exception as e:
+        return json.dumps({"error": str(e)})
 
 def run_agent(question: str, llm) -> str:
     messages = [
@@ -47,22 +63,21 @@ def run_agent(question: str, llm) -> str:
 
         for call in tool_calls:
             name = call["function"]["name"]
-            args = call["function"]["arguments"]
-            if isinstance(args, str):           # certains modèles renvoient les args en texte JSON
-                args = json.loads(args or "{}")
+            args = call["function"].get("arguments", {})
             print(f"🔧 Action      : {name}({args})")
 
             # 2. AGIR
             # TODO Exercice 3 : gérer un outil inconnu et une erreur d'exécution
-            result = REGISTRY[name](**args)
+            # result = REGISTRY[name](**args)
 
             # 3. OBSERVER
-            content = json.dumps(result, ensure_ascii=False)
-            print(f"👀 Observation : {content[:150]}{'...' if len(content) > 150 else ''}")
+            # content = json.dumps(result, ensure_ascii=False)
+            content = execute_tool(name, args)
+            # print(f"👀 Observation : {content[:150]}{'...' if len(content) > 150 else ''}")
+            print(f"👀 Observation : {content[:150]}")
             messages.append({"role": "tool", "tool_name": name, "content": content})
 
     return f"⛔ Arrêt : limite de {MAX_STEPS} étapes atteinte sans réponse finale."
-
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
